@@ -4,7 +4,7 @@ import DashboardLayout from "@/app/components/Dashboard/DashboardLayout";
 const page = () => {
   return (
     <WalletPage
-      breadcrumbBase="/landlord"
+      breadcrumbBase="/landlord/dashboard"
       walletBasePath="/landlord/wallet"
       pageTitle="Wallet"
       Layout={DashboardLayout}
