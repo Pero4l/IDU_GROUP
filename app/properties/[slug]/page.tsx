@@ -271,7 +271,9 @@ function PropertyDesktopViewContent() {
     (wasLiked ? unlikeRental : likeRental)(String(property.id), {
       onError: () => {
         setIsLiked(wasLiked);
-        toast.error("Could not update your saved properties. Please try again.");
+        toast.error(
+          "Could not update your saved properties. Please try again.",
+        );
       },
     });
   };
@@ -517,292 +519,306 @@ function PropertyDesktopViewContent() {
                 ))}
               </Swiper>
 
-            <div className="grid grid-cols-1 gap-1.5">
-              {property.videos.map((video, index) => (
-                <div key={index} className="rounded-xl">
-                  <video
-                    src={video}
-                    controls
-                    className="aspect-video w-full object-cover rounded-xl"
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="bg-gray-50 p-8 rounded-[32px] grid grid-cols-2 md:grid-cols-3 gap-4">
-              <Spec
-                icon={<MapPin className="text-[#4CAF50]" />}
-                label="Location"
-                value={
-                  isShortlet
-                    ? [property.area, property.city]
-                        .filter(Boolean)
-                        .join(", ") || property.location
-                    : property.location
-                }
-              />
-              <Spec
-                icon={<Home className="text-[#4CAF50]" />}
-                label="Type"
-                value={property.propertyType}
-              />
-              <Spec
-                icon={<Shield className="text-[#4CAF50]" />}
-                label="Status"
-                value={property.status}
-              />
-            </div>
-
-            {isShortlet && (
-              <section className="space-y-3">
-                <h2 className="text-2xl font-bold text-gray-900">Location</h2>
-                <div className="space-y-2 text-gray-600">
-                  {[property.address, property.area, property.city]
-                    .filter(Boolean)
-                    .map((part, index) => (
-                      <p key={`${part}-${index}`}>{part}</p>
-                    ))}
-                  {property.landmark && (
-                    <p>
-                      <span className="font-semibold">Nearby landmark:</span>{" "}
-                      {property.landmark}
-                    </p>
-                  )}
-                  {!property.address &&
-                    !property.area &&
-                    !property.city &&
-                    !property.landmark && (
-                      <p>Location details are not available.</p>
-                    )}
-                </div>
-              </section>
-            )}
-
-            <div className="space-y-4">
-              <h2 className="text-3xl font-black text-gray-900">Description</h2>
-              <p className="text-sm font-medium text-gray-400">
-                Posted {formatRelativeTime(property.createdAt)}
-              </p>
-              <p className="text-gray-600 leading-relaxed text-lg">
-                {property.description || "No description provided yet."}
-              </p>
-            </div>
-
-            {property.amenities.length > 0 ? (
-              <div className="space-y-4">
-                <h2 className="text-3xl font-black text-gray-900">Amenities</h2>
-                <ul className="grid grid-cols-2 gap-2 list-disc list-inside">
-                  {property.amenities.map((amenity, index) => (
-                    <li
-                      key={index}
-                      className="text-gray-600 leading-relaxed text-lg"
-                    >
-                      {amenity}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <h2 className="text-2xl font-bold text-gray-900">Amenities</h2>
-                <p className="text-gray-500">No amenities have been listed.</p>
-              </div>
-            )}
-
-            {/* Render shortlet-only sections from the shared property record. */}
-            {isShortlet && (
-              <>
-                {(property.bedrooms ||
-                  property.bathrooms ||
-                  property.livingRooms ||
-                  property.guestCapacity ||
-                  property.furnishingStatus) && (
-                  <section className="space-y-4">
-                    <h2 className="text-2xl font-bold text-gray-900">
-                      Accommodation
-                    </h2>
-                    <div className="flex flex-wrap gap-3">
-                      {property.bedrooms ? (
-                        <span className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
-                          {property.bedrooms}{" "}
-                          {property.bedrooms === 1 ? "bedroom" : "bedrooms"}
-                        </span>
-                      ) : null}
-                      {property.bathrooms ? (
-                        <span className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
-                          {property.bathrooms}{" "}
-                          {property.bathrooms === 1 ? "bathroom" : "bathrooms"}
-                        </span>
-                      ) : null}
-                      {property.livingRooms ? (
-                        <span className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
-                          {property.livingRooms}{" "}
-                          {property.livingRooms === 1
-                            ? "living room"
-                            : "living rooms"}
-                        </span>
-                      ) : null}
-                      {property.guestCapacity ? (
-                        <span className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
-                          Up to {property.guestCapacity} guests
-                        </span>
-                      ) : null}
-                      {property.furnishingStatus && (
-                        <span className="rounded-full bg-gray-100 px-4 py-2 text-sm capitalize text-gray-700">
-                          {property.furnishingStatus.replaceAll("_", " ")}
-                        </span>
-                      )}
-                    </div>
-                  </section>
-                )}
-
-                <ShortletBookings
-                  checkIn={shortletCheckIn}
-                  checkOut={shortletCheckOut}
-                  guests={shortletGuests}
-                  maxGuests={property.guestCapacity}
-                  blockedDates={shortletBookedDates}
-                  availableFrom={
-                    availability?.availableFrom ?? property.availableFrom
-                  }
-                  availableTo={
-                    availability?.availableTo ?? property.availableTo
-                  }
-                  minimumStay={
-                    availability?.minimumStay ?? property.minimumStay
-                  }
-                  maximumStay={
-                    availability?.maximumStay ?? property.maximumStay
-                  }
-                  availabilityLoading={
-                    isLoggedIn && availabilityQuery.isLoading
-                  }
-                  availabilityError={
-                    !isLoggedIn
-                      ? "Sign in to check booked dates and availability."
-                      : availabilityQuery.isError
-                        ? "Availability couldn't be checked. Please refresh and try again."
-                        : availability && !availability.bookable
-                          ? "The host has paused bookings for this listing."
-                          : undefined
-                  }
-                  onStayChange={({ checkIn, checkOut, guests }) => {
-                    if (
-                      shortletCheckIn?.getTime() !== checkIn?.getTime() ||
-                      shortletCheckOut?.getTime() !== checkOut?.getTime() ||
-                      shortletGuests !== guests
-                    ) {
-                      resetShortletBooking();
-                    }
-                    setShortletCheckIn(checkIn);
-                    setShortletCheckOut(checkOut);
-                    setShortletGuests(guests);
-                  }}
-                />
-                <ShortletRatings
-                  rating={shortletRating}
-                  reviewCount={
-                    shortletReviewCount && shortletReviewCount > 0
-                      ? shortletReviewCount
-                      : undefined
-                  }
-                />
-                <ShortletReviews
-                  reviews={shortletReviewsQuery.data?.reviews ?? []}
-                  averageRating={shortletRating}
-                  totalReviews={shortletReviewCount}
-                  isLoading={shortletReviewsQuery.isLoading}
-                  error={
-                    shortletReviewsQuery.isError
-                      ? getShortletApiError(shortletReviewsQuery.error).message
-                      : undefined
-                  }
-                />
-                <ShortletInfo
-                  checkInTime={property.checkInTime}
-                  checkOutTime={property.checkOutTime}
-                  houseRules={[
-                    ...(property.houseRules ?? []),
-                    ...(property.smokingAllowed === undefined
-                      ? []
-                      : [
-                          property.smokingAllowed
-                            ? "Smoking allowed"
-                            : "No smoking",
-                        ]),
-                    ...(property.petsAllowed === undefined
-                      ? []
-                      : [property.petsAllowed ? "Pets allowed" : "No pets"]),
-                    ...(property.partiesAllowed === undefined
-                      ? []
-                      : [
-                          property.partiesAllowed
-                            ? "Parties allowed"
-                            : "No parties",
-                        ]),
-                  ]}
-                />
-                <ShortletHostDetails
-                  hostName={property.User?.full_name}
-                  hostImage={property.User?.Profile?.image}
-                  verified={property.User?.Profile?.verified}
-                  onMessageHost={handleMessageHost}
-                />
-              </>
-            )}
-
-            {/* Shortlets show nightly stay pricing; long-term retains its
-                existing rental fees and payment/inspection actions. */}
-            {!isShortlet && (
-              <div className="space-y-4 rounded-[32px] border border-blue-100 bg-blue-50 p-6">
-                <h2 className="text-2xl font-black text-gray-900">
-                  Safety Tips
-                </h2>
-                {(showAllTips
-                  ? [
-                      "Ensure you meet the landlord or agent in an open location.",
-                      "Always verify ownership before making any payment.",
-                      "Be cautious of deals that seem too good to be true.",
-                      "Use RentULO wallet for secure payment methods and keep your receipts.",
-                    ]
-                  : [
-                      "Ensure you meet the landlord or agent in an open location.",
-                    ]
-                ).map((tip, index) => (
-                  <p
-                    key={index}
-                    className="text-lg leading-relaxed text-gray-600"
-                  >
-                    {index + 1}. {tip}
-                  </p>
+              <div className="grid grid-cols-1 gap-1.5">
+                {property.videos.map((video, index) => (
+                  <div key={index} className="rounded-xl">
+                    <video
+                      src={video}
+                      controls
+                      className="aspect-video w-full object-cover rounded-xl"
+                    />
+                  </div>
                 ))}
-                <button
-                  type="button"
-                  onClick={() => setShowAllTips(!showAllTips)}
-                  className="font-semibold text-[#4CAF50] hover:underline"
-                >
-                  {showAllTips ? "Show Less Tips" : "See Full Tips"}
-                </button>
               </div>
-            )}
 
-            {!isShortlet && (
-              <div className="border-t border-gray-100 pt-8">
-                <h3 className="mb-6 text-xl font-bold">Listing Highlights</h3>
-                <div className="flex flex-wrap gap-8">
-                  <Amenity
-                    icon={<Zap />}
-                    label={`${property.priceType} pricing`}
-                  />
-                  <Amenity
-                    icon={<Shield />}
-                    label={`${property.status} listing`}
-                  />
-                  <Amenity icon={<Droplets />} label="Image gallery included" />
-                  <Amenity icon={<Leaf />} label="Direct rental posting" />
-                </div>
+              <div className="bg-gray-50 p-8 rounded-[32px] grid grid-cols-2 md:grid-cols-3 gap-4">
+                <Spec
+                  icon={<MapPin className="text-[#4CAF50]" />}
+                  label="Location"
+                  value={
+                    isShortlet
+                      ? [property.area, property.city]
+                          .filter(Boolean)
+                          .join(", ") || property.location
+                      : property.location
+                  }
+                />
+                <Spec
+                  icon={<Home className="text-[#4CAF50]" />}
+                  label="Type"
+                  value={property.propertyType}
+                />
+                <Spec
+                  icon={<Shield className="text-[#4CAF50]" />}
+                  label="Status"
+                  value={property.status}
+                />
               </div>
-            )}
+
+              {isShortlet && (
+                <section className="space-y-3">
+                  <h2 className="text-2xl font-bold text-gray-900">Location</h2>
+                  <div className="space-y-2 text-gray-600">
+                    {[property.address, property.area, property.city]
+                      .filter(Boolean)
+                      .map((part, index) => (
+                        <p key={`${part}-${index}`}>{part}</p>
+                      ))}
+                    {property.landmark && (
+                      <p>
+                        <span className="font-semibold">Nearby landmark:</span>{" "}
+                        {property.landmark}
+                      </p>
+                    )}
+                    {!property.address &&
+                      !property.area &&
+                      !property.city &&
+                      !property.landmark && (
+                        <p>Location details are not available.</p>
+                      )}
+                  </div>
+                </section>
+              )}
+
+              <div className="space-y-4">
+                <h2 className="text-3xl font-black text-gray-900">
+                  Description
+                </h2>
+                <p className="text-sm font-medium text-gray-400">
+                  Posted {formatRelativeTime(property.createdAt)}
+                </p>
+                <p className="text-gray-600 leading-relaxed text-lg">
+                  {property.description || "No description provided yet."}
+                </p>
+              </div>
+
+              {property.amenities.length > 0 ? (
+                <div className="space-y-4">
+                  <h2 className="text-3xl font-black text-gray-900">
+                    Amenities
+                  </h2>
+                  <ul className="grid grid-cols-2 gap-2 list-disc list-inside">
+                    {property.amenities.map((amenity, index) => (
+                      <li
+                        key={index}
+                        className="text-gray-600 leading-relaxed text-lg"
+                      >
+                        {amenity}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <h2 className="text-2xl font-bold text-gray-900">
+                    Amenities
+                  </h2>
+                  <p className="text-gray-500">
+                    No amenities have been listed.
+                  </p>
+                </div>
+              )}
+
+              {/* Render shortlet-only sections from the shared property record. */}
+              {isShortlet && (
+                <>
+                  {(property.bedrooms ||
+                    property.bathrooms ||
+                    property.livingRooms ||
+                    property.guestCapacity ||
+                    property.furnishingStatus) && (
+                    <section className="space-y-4">
+                      <h2 className="text-2xl font-bold text-gray-900">
+                        Accommodation
+                      </h2>
+                      <div className="flex flex-wrap gap-3">
+                        {property.bedrooms ? (
+                          <span className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
+                            {property.bedrooms}{" "}
+                            {property.bedrooms === 1 ? "bedroom" : "bedrooms"}
+                          </span>
+                        ) : null}
+                        {property.bathrooms ? (
+                          <span className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
+                            {property.bathrooms}{" "}
+                            {property.bathrooms === 1
+                              ? "bathroom"
+                              : "bathrooms"}
+                          </span>
+                        ) : null}
+                        {property.livingRooms ? (
+                          <span className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
+                            {property.livingRooms}{" "}
+                            {property.livingRooms === 1
+                              ? "living room"
+                              : "living rooms"}
+                          </span>
+                        ) : null}
+                        {property.guestCapacity ? (
+                          <span className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
+                            Up to {property.guestCapacity} guests
+                          </span>
+                        ) : null}
+                        {property.furnishingStatus && (
+                          <span className="rounded-full bg-gray-100 px-4 py-2 text-sm capitalize text-gray-700">
+                            {property.furnishingStatus.replaceAll("_", " ")}
+                          </span>
+                        )}
+                      </div>
+                    </section>
+                  )}
+
+                  <ShortletBookings
+                    checkIn={shortletCheckIn}
+                    checkOut={shortletCheckOut}
+                    guests={shortletGuests}
+                    maxGuests={property.guestCapacity}
+                    blockedDates={shortletBookedDates}
+                    availableFrom={
+                      availability?.availableFrom ?? property.availableFrom
+                    }
+                    availableTo={
+                      availability?.availableTo ?? property.availableTo
+                    }
+                    minimumStay={
+                      availability?.minimumStay ?? property.minimumStay
+                    }
+                    maximumStay={
+                      availability?.maximumStay ?? property.maximumStay
+                    }
+                    availabilityLoading={
+                      isLoggedIn && availabilityQuery.isLoading
+                    }
+                    availabilityError={
+                      !isLoggedIn
+                        ? "Sign in to check booked dates and availability."
+                        : availabilityQuery.isError
+                          ? "Availability couldn't be checked. Please refresh and try again."
+                          : availability && !availability.bookable
+                            ? "The host has paused bookings for this listing."
+                            : undefined
+                    }
+                    onStayChange={({ checkIn, checkOut, guests }) => {
+                      if (
+                        shortletCheckIn?.getTime() !== checkIn?.getTime() ||
+                        shortletCheckOut?.getTime() !== checkOut?.getTime() ||
+                        shortletGuests !== guests
+                      ) {
+                        resetShortletBooking();
+                      }
+                      setShortletCheckIn(checkIn);
+                      setShortletCheckOut(checkOut);
+                      setShortletGuests(guests);
+                    }}
+                  />
+                  <ShortletRatings
+                    rating={shortletRating}
+                    reviewCount={
+                      shortletReviewCount && shortletReviewCount > 0
+                        ? shortletReviewCount
+                        : undefined
+                    }
+                  />
+                  <ShortletReviews
+                    reviews={shortletReviewsQuery.data?.reviews ?? []}
+                    averageRating={shortletRating}
+                    totalReviews={shortletReviewCount}
+                    isLoading={shortletReviewsQuery.isLoading}
+                    error={
+                      shortletReviewsQuery.isError
+                        ? getShortletApiError(shortletReviewsQuery.error)
+                            .message
+                        : undefined
+                    }
+                  />
+                  <ShortletInfo
+                    checkInTime={property.checkInTime}
+                    checkOutTime={property.checkOutTime}
+                    houseRules={[
+                      ...(property.houseRules ?? []),
+                      ...(property.smokingAllowed === undefined
+                        ? []
+                        : [
+                            property.smokingAllowed
+                              ? "Smoking allowed"
+                              : "No smoking",
+                          ]),
+                      ...(property.petsAllowed === undefined
+                        ? []
+                        : [property.petsAllowed ? "Pets allowed" : "No pets"]),
+                      ...(property.partiesAllowed === undefined
+                        ? []
+                        : [
+                            property.partiesAllowed
+                              ? "Parties allowed"
+                              : "No parties",
+                          ]),
+                    ]}
+                  />
+                  <ShortletHostDetails
+                    hostName={property.User?.full_name}
+                    hostImage={property.User?.Profile?.image}
+                    verified={property.User?.Profile?.verified}
+                    onMessageHost={handleMessageHost}
+                  />
+                </>
+              )}
+
+              {/* Shortlets show nightly stay pricing; long-term retains its
+                existing rental fees and payment/inspection actions. */}
+              {!isShortlet && (
+                <div className="space-y-4 rounded-[32px] border border-blue-100 bg-blue-50 p-6">
+                  <h2 className="text-2xl font-black text-gray-900">
+                    Safety Tips
+                  </h2>
+                  {(showAllTips
+                    ? [
+                        "Ensure you meet the landlord or agent in an open location.",
+                        "Always verify ownership before making any payment.",
+                        "Be cautious of deals that seem too good to be true.",
+                        "Use RentULO wallet for secure payment methods and keep your receipts.",
+                      ]
+                    : [
+                        "Ensure you meet the landlord or agent in an open location.",
+                      ]
+                  ).map((tip, index) => (
+                    <p
+                      key={index}
+                      className="text-lg leading-relaxed text-gray-600"
+                    >
+                      {index + 1}. {tip}
+                    </p>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setShowAllTips(!showAllTips)}
+                    className="font-semibold text-[#4CAF50] hover:underline"
+                  >
+                    {showAllTips ? "Show Less Tips" : "See Full Tips"}
+                  </button>
+                </div>
+              )}
+
+              {!isShortlet && (
+                <div className="border-t border-gray-100 pt-8">
+                  <h3 className="mb-6 text-xl font-bold">Listing Highlights</h3>
+                  <div className="flex flex-wrap gap-8">
+                    <Amenity
+                      icon={<Zap />}
+                      label={`${property.priceType} pricing`}
+                    />
+                    <Amenity
+                      icon={<Shield />}
+                      label={`${property.status} listing`}
+                    />
+                    <Amenity
+                      icon={<Droplets />}
+                      label="Image gallery included"
+                    />
+                    <Amenity icon={<Leaf />} label="Direct rental posting" />
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -836,7 +852,7 @@ function PropertyDesktopViewContent() {
                         ["Service charge", property.mgtServiceCharge],
                         ["Caution fee", property.cautionFee],
                         ["Legal fee", property.legalFee],
-                        ["Agency fee", property.brokeFee],
+                        ["Agency fee", property.agencyFee],
                         ["Inspection fee", property.inspectionFee],
                       ]
                         .filter(([, amount]) => Number(amount) > 0)
@@ -858,7 +874,7 @@ function PropertyDesktopViewContent() {
                             Number(property.mgtServiceCharge || 0) +
                             Number(property.cautionFee || 0) +
                             Number(property.legalFee || 0) +
-                            Number(property.brokeFee || 0)
+                            Number(property.agencyFee || 0)
                           ).toLocaleString()}
                         </span>
                       </div>
