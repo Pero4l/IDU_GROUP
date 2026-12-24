@@ -9,7 +9,7 @@ interface FormData {
   basicRent: number;
   legalFee: number;
   cautionFee: number;
-  brokeFee: number;
+  agencyFee: number;
   mgtServiceCharge: number;
   inspectionFee: number;
 }
@@ -90,12 +90,12 @@ const FinancialBreakdownStep = ({ methods, errors, totalPackages }: Props) => {
         </div>
         <div>
           <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
-            Broke Fee
+            Agency Fee
           </label>
           <input
             type="number"
             step="0.01"
-            {...methods.register("brokeFee", { valueAsNumber: true })}
+            {...methods.register("agencyFee", { valueAsNumber: true })}
             className="w-full p-3 bg-[#F8FAFC] rounded-xl"
           />
         </div>

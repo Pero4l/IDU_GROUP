@@ -24,7 +24,7 @@ export interface Rental {
   price: string | number;
   legalFee: number;
   cautionFee: number;
-  brokeFee: number;
+  agencyFee: number;
   mgtServiceCharge: number;
   inspectionFee?: number;
   priceType: string;
@@ -53,7 +53,7 @@ export interface RentedProperty {
   priceType: string;
   legalFee: string | number;
   cautionFee: string | number;
-  brokeFee: string | number;
+  agencyFee: string | number;
   mgtServiceCharge: string | number;
   images: string[];
   amenities: string[];
