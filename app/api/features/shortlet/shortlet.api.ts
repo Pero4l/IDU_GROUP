@@ -523,6 +523,7 @@ export const normalizeShortlet = (raw: RawShortlet): Property => {
       asOptionalNumber(raw.cautionFee) ??
       asOptionalNumber(raw.securityDeposit) ??
       0,
+    agencyFee: 0,
     brokeFee: 0,
     mgtServiceCharge: asOptionalNumber(raw.cleaningFee) ?? 0,
     priceType: "nightly",

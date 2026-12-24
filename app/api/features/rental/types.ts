@@ -24,6 +24,7 @@ export interface Rental {
   price: string | number;
   legalFee: number;
   cautionFee: number;
+  brokeFee: number;
   agencyFee: number;
   mgtServiceCharge: number;
   inspectionFee?: number;
@@ -207,6 +208,7 @@ export type RawRental = Partial<Omit<Rental, "images" | "videos">> & {
   userId?: string;
   images?: unknown;
   videos?: unknown;
+  brokeFee?: number;
   address?: unknown;
   city?: unknown;
   state?: unknown;
